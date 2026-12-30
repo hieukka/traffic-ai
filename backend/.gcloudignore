@@ -1,0 +1,14 @@
+.git/
+.env*
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+tests/
+*.db
+.pytest_cache/
+Dockerfile
+requirements.txt
+requirements-cloudrun.txt

@@ -1,0 +1,17 @@
+# Dependencies & build artifacts
+node_modules/
+vendor/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+web/dist/
+backend/app/static/
+
+# Local secrets & databases
+.env
+*.db
+evidence_output/

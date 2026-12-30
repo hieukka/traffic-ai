@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "TRAFFIC AI",
+    "slug": "traffic-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "trafficai",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B1220",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.smartcity.trafficai"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1220"
+      },
+      "package": "com.smartcity.trafficai"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#16C8F5"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

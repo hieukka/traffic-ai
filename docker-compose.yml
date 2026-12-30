@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-traffic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-traffic_ai}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-traffic} -d ${POSTGRES_DB:-traffic_ai}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mediamtx:
+    image: bluenviron/mediamtx:1.9.3
+    restart: unless-stopped
+    ports:
+      - "8554:8554" # RTSP ingest
+      - "8888:8888" # HLS output for Expo / Web
+      - "8889:8889" # WebRTC output
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env.example
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-traffic}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-traffic_ai}
+      HLS_BASE_URL: http://localhost:8888
+      WEBRTC_BASE_URL: http://localhost:8889
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  ai_server:
+    build:
+      context: ./ai_server
+    restart: unless-stopped
+    env_file:
+      - ./ai_server/.env.example
+    environment:
+      BACKEND_URL: http://backend:8000
+      AI_MOCK_MODE: ${AI_MOCK_MODE:-true}
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
